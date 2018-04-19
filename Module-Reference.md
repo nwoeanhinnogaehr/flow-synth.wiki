@@ -1,14 +1,22 @@
 How to read type signatures:\
 `PortName :: InputType -> OutputType`
 
+Important definitions:
+```
+pub struct Frame {
+    pub rate: f32,
+    pub data: Array2<f32>, // axis 0 is time, axis 1 is channel
+}
+```
+
 ### Audio IO
 ***
 
 #### AudioIO
-`Input :: Vec<Vec<f32>> -> usize`\
-`Output :: usize -> Vec<Vec<f32>>`
+`Input :: Frame -> usize`\
+`Output :: usize -> Frame`
 
-This module currently implements real time Audio IO via the JACK Audio Connection Kit on Linux. Its type signature is currently less than ideal, both for cache coherence and usability, and its semantics will likely change. The outer `Vec`s hold channels (currently 2), and the inner `Vec`s hold samples (currently filled to the buffer size). The `usize` types are currently just used as markers to signal when data is requested.
+This module currently implements real time Audio IO via the JACK Audio Connection Kit on Linux. The `usize` types are currently just used as markers to signal when data is requested.
 
 It writes out the value `1` to `Input` when it is ready to receive an input frame, which it will read when available and write to the JACK client. If the frame is not received within the buffer period, silence will instead be written out to JACK.
 
